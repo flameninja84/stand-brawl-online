@@ -31,7 +31,7 @@ function leave(ws){
 }
 function code(){let c;do{c=crypto.randomBytes(4).toString('hex').toUpperCase().slice(0,7);}while(rooms.has(c));return c;}
 function join(ws,room,slot){ws.room=room;ws.slot=slot;room.players[slot-1]={ws,shape:'random',ready:false};send(ws,{type:'joined',slot,code:room.code});broadcast(room,state(room));}
-const pick=shape=>shape==='random'?ROSTER[crypto.randomInt(ROSTER.length)]:shape;
+const pick=(shape,previous)=>{if(shape!=='random')return shape;const pool=ROSTER.filter(s=>s!==previous);return pool[crypto.randomInt(pool.length)];};
 server.on('upgrade',(req,socket,head)=>{
  const url=new URL(req.url,'http://localhost');
  // Browser requests must originate from the same deployed site.
@@ -80,7 +80,7 @@ wss.on('connection',ws=>{
   if(m.type==='ready'&&!room.playing){
    player.ready=m.ready===true;broadcast(room,state(room));
    if(room.players.every(p=>p?.ready)){
-    room.playing=true;room.match={p1:pick(room.players[0].shape),p2:pick(room.players[1].shape),map:crypto.randomInt(6)};
+    room.playing=true;room.match={p1:pick(room.players[0].shape,room.match?.p1),p2:pick(room.players[1].shape,room.match?.p2),random1:room.players[0].shape==='random',random2:room.players[1].shape==='random',map:crypto.randomInt(6)};
     broadcast(room,{type:'start',...room.match});}
    return;
   }
