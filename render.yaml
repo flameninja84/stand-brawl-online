@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: stand-brawl-online
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
